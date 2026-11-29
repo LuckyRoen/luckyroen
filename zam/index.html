@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>诸夏—封建化系统分析模型 | Zhuxia Analytical Model (ZAM v1.0)</title>
+<style>
+  :root {
+    --bg-base: #070b14;
+    --bg-surface: #0f1626;
+    --bg-card: rgba(19, 28, 46, 0.78);
+    --bg-card-hover: rgba(26, 38, 62, 0.92);
+    --border-subtle: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(148, 163, 184, 0.32);
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+
+    --sys-a: #f43f5e;
+    --sys-a-soft: rgba(244, 63, 94, 0.14);
+    --sys-b: #10b981;
+    --sys-b-soft: rgba(16, 185, 129, 0.14);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.14);
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, 0.14);
+
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-glow: 0 12px 40px -12px rgba(0, 0, 0, 0.65);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    line-height: 1.65;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(circle at 15% 12%, rgba(56, 189, 248, 0.08), transparent 36%),
+      radial-gradient(circle at 85% 18%, rgba(16, 185, 129, 0.07), transparent 34%),
+      radial-gradient(circle at 50% 88%, rgba(244, 63, 94, 0.06), transparent 40%),
+      linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+  }
+
+  /* Header */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    background: rgba(7, 11, 20, 0.82);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .header-inner {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(16,185,129,0.25), rgba(56,189,248,0.25));
+    border: 1px solid rgba(56,189,248,0.4);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--accent);
+    box-shadow: 0 0 20px rgba(56,189,248,0.2);
+  }
+  .brand-title h1 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .brand-title p {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  /* Nav Tabs */
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: rgba(15, 22, 38, 0.9);
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-btn:hover {
+    color: var(--text-primary);
+    background: rgba(148, 163, 184, 0.1);
+  }
+  .nav-btn.active {
+    color: #fff;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(16, 185, 129, 0.24));
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.15);
+  }
+  .tab-idx {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    opacity: 0.75;
+  }
+
+  /* Main Container */
+  .main-container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 24px 24px 64px;
+  }
+
+  .tab-panel {
+    display: none;
+    animation: fadeInUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .tab-panel.active {
+    display: block;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Disclaimer Banner */
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    margin-bottom: 22px;
+    border-radius: var(--radius-md);
+    background: rgba(15, 22, 38, 0.7);
+    border: 1px solid var(--border-subtle);
+    font-size: 12.5px;
+    color: var(--text-secondary);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .badge-blue { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(56,189,248,0.28); }
+  .badge-red { background: var(--sys-a-soft); color: #fb7185; border: 1px solid rgba(244,63,94,0.28); }
+  .badge-green { background: var(--sys-b-soft); color: #34d399; border: 1px solid rgba(16,185,129,0.28); }
+  .badge-amber { background: var(--warn-soft); color: #fbbf24; border: 1px solid rgba(245,158,11,0.28); }
+  .badge-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(167,139,250,0.28); }
+
+  /* Cards & Grids */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-glow);
+    backdrop-filter: blur(10px);
+    transition: border-color 0.25s ease, transform 0.25s ease;
+  }
+  .card:hover {
+    border-color: var(--border-strong);
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .grid-main-side { display: grid; grid-template-columns: 1.65fr 1fr; gap: 20px; align-items: start; }
+
+  @media (max-width: 1024px) {
+    .grid-main-side, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* Buttons */
+  .btn {
+    border: 1px solid var(--border-strong);
+    background: rgba(30, 41, 59, 0.7);
+    color: var(--text-primary);
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover {
+    background: rgba(51, 65, 85, 0.85);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #0284c7, #059669);
+    border-color: transparent;
+    color: #fff;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.12);
+    border-color: transparent;
+  }
+  .btn-warn.active {
+    background: var(--warn-soft);
+    border-color: var(--warn);
+    color: #fbbf24;
+  }
+  .btn-pill {
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+  .btn-pill.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* TAB 1: Animated SVG Architecture */
+  .svg-stage {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    background: radial-gradient(circle at 50% 50%, rgba(15,23,42,0.95), rgba(7,11,20,0.98));
+    border: 1px solid var(--border-subtle);
+    padding: 12px;
+  }
+  .flow-svg {
+    width: 100%;
+    min-width: 720px;
+    height: auto;
+    display: block;
+  }
+  .flow-path-a {
+    fill: none;
+    stroke: var(--sys-a);
+    stroke-width: 2.2;
+    stroke-dasharray: 7 6;
+    animation: flowDash 1.4s linear infinite;
+    opacity: 0.85;
+  }
+  .flow-path-b {
+    fill: none;
+    stroke: var(--sys-b);
+    stroke-width: 2.2;
+    stroke-dasharray: 7 6;
+    animation: flowDash 1.4s linear infinite;
+    opacity: 0.85;
+  }
+  .flow-path-warn {
+    fill: none;
+    stroke: var(--warn);
+    stroke-width: 2.2;
+    stroke-dasharray: 5 5;
+    animation: flowDash 1.1s linear infinite;
+  }
+  @keyframes flowDash {
+    to { stroke-dashoffset: -26; }
+  }
+  .svg-node {
+    cursor: pointer;
+    transition: filter 0.22s ease, transform 0.22s ease;
+  }
+  .svg-node:hover {
+    filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55));
+  }
+  .svg-node.selected rect {
+    stroke-width: 2.8 !important;
+    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.35));
+  }
+  .failure-layer {
+    transition: opacity 0.35s ease;
+  }
+  .failure-layer.hidden {
+    opacity: 0.1;
+    pointer-events: none;
+  }
+
+  .inspector-box {
+    min-height: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .inspector-section {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid var(--border-subtle);
+  }
+  .inspector-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  /* TAB 2: Simulator */
+  .slider-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .slider-item {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid var(--border-subtle);
+  }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .slider-val {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .slider-desc {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.22);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #0b0f19;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.6);
+    transition: transform 0.15s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.18);
+  }
+
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .meter-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .meter-row-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 5px;
+  }
+  .meter-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.15);
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+  }
+  .state-banner {
+    padding: 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: rgba(15, 23, 42, 0.85);
+    transition: all 0.3s ease;
+  }
+  .state-banner h3 {
+    font-size: 18px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* TAB 3: 3-Layer Cascade */
+  .tier-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 960px) { .tier-grid { grid-template-columns: 1fr; } }
+  .tier-card {
+    position: relative;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+  }
+  .tier-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .tier-l1::before { background: linear-gradient(90deg, var(--accent), transparent); }
+  .tier-l2::before { background: linear-gradient(90deg, var(--purple), transparent); }
+  .tier-l3::before { background: linear-gradient(90deg, var(--sys-b), transparent); }
+
+  .scenario-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .scenario-card {
+    padding: 15px;
+    border-radius: var(--radius-md);
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid var(--border-subtle);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .scenario-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+  .scenario-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .compare-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  .split-a {
+    padding: 8px;
+    border-radius: 6px;
+    background: var(--sys-a-soft);
+    border-left: 2px solid var(--sys-a);
+    color: #fecdd3;
+  }
+  .split-b {
+    padding: 8px;
+    border-radius: 6px;
+    background: var(--sys-b-soft);
+    border-left: 2px solid var(--sys-b);
+    color: #a7f3d0;
+  }
+
+  /* TAB 4: Regional Sub-models */
+  .region-selector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .region-chip {
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: rgba(15, 23, 42, 0.75);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.22s ease;
+    text-align: left;
+  }
+  .region-chip strong { display: block; color: var(--text-primary); font-size: 14px; }
+  .region-chip span { font-size: 11.5px; }
+  .region-chip:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .region-chip.active {
+    background: linear-gradient(135deg, rgba(16,185,129,0.2), rgba(56,189,248,0.16));
+    border-color: var(--sys-b);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.16);
+  }
+
+  .var-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .var-table th, .var-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: left;
+    vertical-align: top;
+  }
+  .var-table th {
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 12px;
+    background: rgba(15, 23, 42, 0.55);
+  }
+  .risk-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .risk-list li {
+    padding: 11px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--warn-soft);
+    border-left: 3px solid var(--warn);
+    font-size: 13px;
+  }
+
+  /* TAB 5: Stress Tests & Formula Builder */
+  .rebuttal-card {
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+  .rebuttal-card:hover { border-color: var(--accent); }
+  .rebuttal-q {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #fbbf24;
+  }
+  .rebuttal-a {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-subtle);
+    font-size: 13px;
+    color: var(--text-primary);
+    display: none;
+  }
+  .rebuttal-card.open .rebuttal-a { display: block; animation: fadeInUp 0.25s ease; }
+
+  .input-field, .select-field {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: rgba(7, 11, 20, 0.85);
+    color: var(--text-primary);
+    font-size: 13.5px;
+    outline: none;
+  }
+  .input-field:focus, .select-field:focus { border-color: var(--accent); }
+  .output-pre {
+    white-space: pre-wrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    background: rgba(7, 11, 20, 0.9);
+    border: 1px solid var(--border-subtle);
+    color: #cbd5e1;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 999;
+    padding: 11px 18px;
+    border-radius: 10px;
+    background: rgba(16, 185, 129, 0.95);
+    color: #042f2e;
+    font-weight: 700;
+    font-size: 13px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">ZAM</div>
+      <div class="brand-title">
+        <h1>诸夏—封建化系统分析模型 <span style="font-weight:400;color:var(--accent);font-size:13px;">v1.0</span></h1>
+        <p>整合刘仲敬诊断框架 × 欧美历史社会学（蒂利 / 许田波 / 安德森 / 杜赞奇 / 斯科特）</p>
+      </div>
+    </div>
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-btn active" data-tab="tab-dual"><span class="tab-idx">01</span>双轨闭环图</button>
+      <button class="nav-btn" data-tab="tab-sim"><span class="tab-idx">02</span>五变量沙盘</button>
+      <button class="nav-btn" data-tab="tab-layers"><span class="tab-idx">03</span>三层演化链</button>
+      <button class="nav-btn" data-tab="tab-regions"><span class="tab-idx">04</span>区域子模型</button>
+      <button class="nav-btn" data-tab="tab-stress"><span class="tab-idx">05</span>压力测试与公式</button>
+    </nav>
+  </div>
+</header>
+
+<main class="main-container">
+  <div class="meta-bar">
+    <div>
+      <span class="badge badge-blue">理论分析工具</span>
+      <span style="margin-left:8px;">本看板将「诸夏 / 封建化 / 编户齐民 / 帝国财政」抽象为可推演、可校验的系统模型，内置失效边界与学理反驳校验。</span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="badge badge-red">系统 A：帝国编户闭环</span>
+      <span class="badge badge-green">系统 B：诸夏多中心稳态</span>
+      <span class="badge badge-amber">压力测试：失效分岔</span>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 1: 双轨闭环图 ==================== -->
+  <section id="tab-dual" class="tab-panel active">
+    <div class="grid-main-side">
+      <div class="card">
+        <div class="card-title">
+          <span>双轨系统动态拓扑图（点击节点查看机理）</span>
+          <button id="toggle-failure-btn" class="btn btn-warn active">⚡ 失效分岔警报：已开启</button>
+        </div>
+        <div class="svg-stage">
+          <svg class="flow-svg" viewBox="0 0 920 560" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f43f5e"/>
+              </marker>
+              <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+              </marker>
+              <marker id="arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+              </marker>
+            </defs>
+
+            <!-- Background Zones -->
+            <rect x="16" y="16" width="350" height="430" rx="14" fill="rgba(244,63,94,0.05)" stroke="rgba(244,63,94,0.28)" stroke-dasharray="4 4"/>
+            <text x="34" y="42" fill="#fb7185" font-size="13" font-weight="700">系统 A：大一统帝国—编户齐民死循环</text>
+
+            <rect x="554" y="16" width="350" height="430" rx="14" fill="rgba(16,185,129,0.05)" stroke="rgba(16,185,129,0.28)" stroke-dasharray="4 4"/>
+            <text x="572" y="42" fill="#34d399" font-size="13" font-weight="700">系统 B：诸夏—封建化多中心稳态</text>
+
+            <!-- System A Animated Paths -->
+            <path class="flow-path-a" d="M 190 112 L 190 144" marker-end="url(#arrow-red)"/>
+            <path class="flow-path-a" d="M 190 198 L 190 230" marker-end="url(#arrow-red)"/>
+            <path class="flow-path-a" d="M 190 284 L 190 316" marker-end="url(#arrow-red)"/>
+            <path class="flow-path-a" d="M 74 344 C 24 344, 24 85, 68 85" marker-end="url(#arrow-red)"/>
+            <text x="26" y="218" fill="#fb7185" font-size="10.5" transform="rotate(-90 26 218)">外源输入 / 新强权重构</text>
+
+            <!-- System B Animated Paths -->
+            <path class="flow-path-b" d="M 730 112 L 730 144" marker-end="url(#arrow-green)"/>
+            <path class="flow-path-b" d="M 730 198 L 730 230" marker-end="url(#arrow-green)"/>
+            <path class="flow-path-b" d="M 730 284 L 730 316" marker-end="url(#arrow-green)"/>
+            <path class="flow-path-b" d="M 846 344 C 894 344, 894 170, 852 170" marker-end="url(#arrow-green)"/>
+            <text x="896" y="275" fill="#34d399" font-size="10.5" transform="rotate(90 896 275)">先有邦后有联(自愿条约)</text>
+
+            <!-- System A Nodes -->
+            <g class="svg-node selected" data-node="A1">
+              <rect x="74" y="60" width="232" height="52" rx="10" fill="#1b1420" stroke="#f43f5e" stroke-width="1.6"/>
+              <text x="190" y="82" text-anchor="middle" fill="#ffe4e6" font-size="12.5" font-weight="700">A1. 超政治尺度 + 国家可读化</text>
+              <text x="190" y="100" text-anchor="middle" fill="#fda4af" font-size="11">尺度诅咒 S过大 · 抹平方言与自治</text>
+            </g>
+            <g class="svg-node" data-node="A2">
+              <rect x="74" y="146" width="232" height="52" rx="10" fill="#1b1420" stroke="#f43f5e" stroke-width="1.6"/>
+              <text x="190" y="168" text-anchor="middle" fill="#ffe4e6" font-size="12.5" font-weight="700">A2. 消灭凝结核 → 编户齐民</text>
+              <text x="190" y="186" text-anchor="middle" fill="#fda4af" font-size="11">横向组织归零 F↓ · 原子化顺民</text>
+            </g>
+            <g class="svg-node" data-node="A3">
+              <rect x="74" y="232" width="232" height="52" rx="10" fill="#1b1420" stroke="#f43f5e" stroke-width="1.6"/>
+              <text x="190" y="254" text-anchor="middle" fill="#ffe4e6" font-size="12.5" font-weight="700">A3. 财政抽血 + 纠错失灵</text>
+              <text x="190" y="272" text-anchor="middle" fill="#fda4af" font-size="11">R↓ · 信息闭塞 · 官僚逆向淘汰</text>
+            </g>
+            <g class="svg-node" data-node="A4">
+              <rect x="74" y="318" width="232" height="52" rx="10" fill="#1b1420" stroke="#f43f5e" stroke-width="1.6"/>
+              <text x="190" y="340" text-anchor="middle" fill="#ffe4e6" font-size="12.5" font-weight="700">A4. 无水密隔舱 → 周期性大洪水</text>
+              <text x="190" y="358" text-anchor="middle" fill="#fda4af" font-size="11">财政僵固停摆 · 全局无缓冲崩塌</text>
+            </g>
+
+            <!-- System B Nodes -->
+            <g class="svg-node" data-node="B1">
+              <rect x="614" y="60" width="232" height="52" rx="10" fill="#0f211e" stroke="#10b981" stroke-width="1.6"/>
+              <text x="730" y="82" text-anchor="middle" fill="#d1fae5" font-size="12.5" font-weight="700">B1. 微观凝结核再生（再封建化）</text>
+              <text x="730" y="100" text-anchor="middle" fill="#6ee7b7" font-size="11">行会/商会/业委会/社区秩序 F↑</text>
+            </g>
+            <g class="svg-node" data-node="B2">
+              <rect x="614" y="146" width="232" height="52" rx="10" fill="#0f211e" stroke="#10b981" stroke-width="1.6"/>
+              <text x="730" y="168" text-anchor="middle" fill="#d1fae5" font-size="12.5" font-weight="700">B2. 账本留存 + 可控邦国尺度</text>
+              <text x="730" y="186" text-anchor="middle" fill="#6ee7b7" font-size="11">税收留本地 R↑ · 地方记忆 I↑</text>
+            </g>
+            <g class="svg-node" data-node="B3">
+              <rect x="614" y="232" width="232" height="52" rx="10" fill="#0f211e" stroke="#10b981" stroke-width="1.6"/>
+              <text x="730" y="254" text-anchor="middle" fill="#d1fae5" font-size="12.5" font-weight="700">B3. 多中心竞争机制（蒂利/许田波）</text>
+              <text x="730" y="272" text-anchor="middle" fill="#6ee7b7" font-size="11">C↑ · 资本与人才可「用脚投票」</text>
+            </g>
+            <g class="svg-node" data-node="B4">
+              <rect x="614" y="318" width="232" height="52" rx="10" fill="#0f211e" stroke="#10b981" stroke-width="1.6"/>
+              <text x="730" y="340" text-anchor="middle" fill="#d1fae5" font-size="12.5" font-weight="700">B4. 统治者妥协 → 宪政水密隔舱</text>
+              <text x="730" y="358" text-anchor="middle" fill="#6ee7b7" font-size="11">议会/产权法治 · 局部纠错不拖垮全局</text>
+            </g>
+
+            <!-- Failure Modes Overlay -->
+            <g id="failure-layer" class="failure-layer">
+              <path class="flow-path-warn" d="M 306 344 C 360 344, 360 468, 382 468" marker-end="url(#arrow-warn)"/>
+              <path class="flow-path-warn" d="M 614 172 C 520 172, 510 120, 460 120" marker-end="url(#arrow-warn)"/>
+              <path class="flow-path-warn" d="M 614 258 C 540 258, 535 280, 460 280" marker-end="url(#arrow-warn)"/>
+
+              <g class="svg-node" data-node="X1">
+                <rect x="384" y="440" width="212" height="60" rx="10" fill="#231a0d" stroke="#f59e0b" stroke-width="1.8"/>
+                <text x="490" y="464" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="700">⚠ 失效 A：巴尔干化陷阱</text>
+                <text x="490" y="484" text-anchor="middle" fill="#fcd34d" font-size="10.8">S骤降但 F≈0 → 军阀混战</text>
+              </g>
+              <g class="svg-node" data-node="X3">
+                <rect x="380" y="90" width="160" height="60" rx="10" fill="#231a0d" stroke="#f59e0b" stroke-width="1.8"/>
+                <text x="460" y="114" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="700">⚠ 失效 C：空壳发明</text>
+                <text x="460" y="134" text-anchor="middle" fill="#fcd34d" font-size="10.5">只画地图 I，无 F 与 R</text>
+              </g>
+              <g class="svg-node" data-node="X2">
+                <rect x="380" y="250" width="160" height="60" rx="10" fill="#231a0d" stroke="#f59e0b" stroke-width="1.8"/>
+                <text x="460" y="274" text-anchor="middle" fill="#fef3c7" font-size="12" font-weight="700">⚠ 失效 B：安全困境</text>
+                <text x="460" y="294" text-anchor="middle" fill="#fcd34d" font-size="10.5">贸易壁垒 / 被逐个击破</text>
+              </g>
+            </g>
+
+            <!-- Bottom Key Formula -->
+            <rect x="16" y="514" width="888" height="34" rx="8" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.25)"/>
+            <text x="460" y="535" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="600">
+              核心演化顺序律：微观自组织 (F) + 本地账本实控 (R) ──► 可控邦国与法统 (S, I) ──► 自愿区域条约（先有邦，后有联）
+            </text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Node Inspector -->
+      <div class="card inspector-box" id="node-inspector">
+        <!-- populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: 五变量动态沙盘 ==================== -->
+  <section id="tab-sim" class="tab-panel">
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title">
+        <span>一键情景预设（观察雷达图与诊断结果实时跃迁）</span>
+        <button class="btn btn-primary" id="copy-sim-btn">📋 复制当前推演结论</button>
+      </div>
+      <div class="preset-bar" id="preset-bar"></div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Sliders -->
+      <div class="card">
+        <div class="card-title">
+          <span>调节五项驱动变量（0–100）</span>
+          <span class="badge badge-blue">数值越高 = 越接近多中心自治条件</span>
+        </div>
+        <div class="slider-group" id="slider-group"></div>
+      </div>
+
+      <!-- Radar + Real-time Diagnosis -->
+      <div class="card" style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card-title">
+          <span>实时系统稳态雷达 & 风险仪表盘</span>
+          <span id="sim-score-badge" class="badge badge-green">综合稳态指数：--</span>
+        </div>
+
+        <div style="display:flex;justify-content:center;">
+          <svg id="sim-radar" viewBox="0 0 360 300" style="width:100%;max-width:360px;height:auto;"></svg>
+        </div>
+
+        <div class="state-banner" id="sim-diagnosis"></div>
+
+        <div class="meter-list" id="sim-meters"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 3: 三层动态演化链 ==================== -->
+  <section id="tab-layers" class="tab-panel">
+    <div class="tier-grid">
+      <div class="tier-card tier-l1">
+        <span class="badge badge-blue" style="margin-bottom:10px;">L1 微观认知与日常层</span>
+        <h3 style="font-size:16px;margin-bottom:8px;">去原子化：从消费者到生产者</h3>
+        <p style="font-size:13px;color:var(--text-secondary);">打破「凡事只能等上面管、报警或打 12345」的编户惯性，识别大一统外骨骼与日常生活无力感之间的结构性联系。</p>
+        <div style="margin-top:12px;font-size:12px;color:#7dd3fc;">核心变量挂载：<strong>F（自组织起点）</strong>、<strong>I（认知独立）</strong></div>
+      </div>
+      <div class="tier-card tier-l2">
+        <span class="badge badge-purple" style="margin-bottom:10px;">L2 中观法团与共同体层</span>
+        <h3 style="font-size:16px;margin-bottom:8px;">再封建化：重建社会凝结核</h3>
+        <p style="font-size:13px;color:var(--text-secondary);">将原本被行政垄断的中间层重新沉淀回社会——独立商会、行业协会、社区议事、宗族/同乡商业信用网与本地习惯法。</p>
+        <div style="margin-top:12px;font-size:12px;color:#c4b5fd;">核心变量挂载：<strong>F（法团密度）</strong>、<strong>R（基层秩序自理）</strong></div>
+      </div>
+      <div class="tier-card tier-l3">
+        <span class="badge badge-green" style="margin-bottom:10px;">L3 宏观邦国与多中心层</span>
+        <h3 style="font-size:16px;margin-bottom:8px;">诸夏体系：主权分散 + 市场联通</h3>
+        <p style="font-size:13px;color:var(--text-secondary);">依托真实地理与语言生态将尺度缩小到城际可控范围，形成多国竞争与「水密隔舱」，再以平等身份自愿签订自贸与协防条约。</p>
+        <div style="margin-top:12px;font-size:12px;color:#6ee7b7;">核心变量挂载：<strong>S（可控尺度）</strong>、<strong>R（本地账本）</strong>、<strong>C（多中心竞争）</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>日常切片诊断库（对应 v2 选题逻辑：日常现象 → 变量归因 → 模式对照）</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="layer-filters">
+          <button class="btn btn-pill active" data-filter="ALL">全部</button>
+          <button class="btn btn-pill" data-filter="F">F 自组织</button>
+          <button class="btn btn-pill" data-filter="R">R 财政账本</button>
+          <button class="btn btn-pill" data-filter="S">S 尺度/空降</button>
+          <button class="btn btn-pill" data-filter="I">I 语言/记忆</button>
+        </div>
+      </div>
+      <div class="scenario-grid" id="scenario-grid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 4: 区域子模型 ==================== -->
+  <section id="tab-regions" class="tab-panel">
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title">
+        <span>选择主分析区域（右侧可叠加第二区域做双雷达横向对比）</span>
+        <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;">
+          <span style="color:var(--text-secondary);">对比叠加：</span>
+          <select id="compare-region-select" class="select-field" style="width:auto;padding:5px 10px;"></select>
+        </div>
+      </div>
+      <div class="region-selector" id="region-selector"></div>
+    </div>
+
+    <div class="grid-main-side">
+      <div class="card" id="region-detail-card"></div>
+
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="card">
+          <div class="card-title">
+            <span>五变量双雷达对比图</span>
+            <div style="display:flex;gap:10px;font-size:11.5px;">
+              <span style="color:#10b981;">● 主选区域</span>
+              <span style="color:#38bdf8;">● 对比区域</span>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:center;">
+            <svg id="region-radar" viewBox="0 0 360 300" style="width:100%;max-width:360px;height:auto;"></svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>⚠ 区域压力测试与核心瓶颈</span></div>
+          <ul class="risk-list" id="region-risks"></ul>
+          <div style="margin-top:14px;padding:12px;border-radius:8px;background:var(--accent-soft);border:1px solid rgba(56,189,248,0.28);font-size:12.5px;">
+            <strong style="color:var(--accent);">✍ 最佳日常切入抓手（L1 转化）：</strong>
+            <div id="region-hooks" style="margin-top:4px;color:var(--text-primary);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 5: 压力测试与四步公式 ==================== -->
+  <section id="tab-stress" class="tab-panel">
+    <div class="grid-2" style="margin-bottom:20px;">
+      <!-- Academic Anchors & Patching -->
+      <div class="card">
+        <div class="card-title">
+          <span>学理加固矩阵（主流学术框架 × 刘仲敬诊断层）</span>
+          <span class="badge badge-green">去预言化 · 留诊断</span>
+        </div>
+        <table class="var-table">
+          <thead>
+            <tr><th style="width:26%;">学者 / 理论源</th><th>在模型中的核心支撑作用</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>查尔斯·蒂利</strong><br><span style="color:var(--text-muted);font-size:11px;">战争与欧洲国家</span></td><td>论证多中心竞争（$C$）如何迫使统治者向市民妥协，催生议会与产权保护。</td></tr>
+            <tr><td><strong>许田波</strong><br><span style="color:var(--text-muted);font-size:11px;">战国 vs 近代欧洲</span></td><td>对比春秋战国与欧洲多国体系，解释秦国「自我强化型编户极权」如何毁灭竞争安全阀。</td></tr>
+            <tr><td><strong>安德森 / 杜赞奇</strong><br><span style="color:var(--text-muted);font-size:11px;">想象的共同体</span></td><td>拆解「自古以来中华民族」的 20 世纪建构过程，批判线性目的论史观。</td></tr>
+            <tr><td><strong>詹姆斯·斯科特</strong><br><span style="color:var(--text-muted);font-size:11px;">国家的视角 / 赞米亚</span></td><td>揭示大一统推行「可读性」（统一语言、户籍）对地方自治与山地社群的压制。</td></tr>
+            <tr><td><strong>秦晖 / 刘仲敬</strong><br><span style="color:var(--text-muted);font-size:11px;">共同体诊断对照</span></td><td>两者均诊断出「大共同体压垮小共同体（编户齐民）」；应用时保留诊断层，主动剥离未应验的末世时间表与刺耳标签。</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Common Rebuttals -->
+      <div class="card">
+        <div class="card-title">
+          <span>高频反驳与模型回应库（点击展开）</span>
+          <span class="badge badge-amber">辩论校验层</span>
+        </div>
+        <div id="rebuttal-list"></div>
+      </div>
+    </div>
+
+    <!-- 4-Step Builder -->
+    <div class="card">
+      <div class="card-title">
+        <span>四步推演大纲生成器（将任意日常/热点事件套入 ZAM 模型）</span>
+        <button class="btn btn-primary" id="copy-formula-btn">📋 复制 Markdown 大纲</button>
+      </div>
+      <div class="grid-2">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div>
+            <label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:5px;">步骤 1：输入具体日常切片或新闻场景（L1 开头）</label>
+            <input id="f-scene" class="input-field" value="小区业主投票换物业，结果被街道一句「维护稳定」直接叫停" />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:5px;">步骤 2：主归因变量</label>
+              <select id="f-var" class="select-field">
+                <option value="F">F：自组织/法团被压制（编户齐民）</option>
+                <option value="R">R：财权与账本被上收（抽血与背锅）</option>
+                <option value="S">S：政治尺度过大（信息反馈失灵）</option>
+                <option value="C">C：缺乏多中心竞争（无法用脚投票）</option>
+                <option value="I">I：地方记忆与语言被拉平</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:5px;">步骤 3：调用学理锚点</label>
+              <select id="f-anchor" class="select-field">
+                <option value="feudal">法团自治 vs 编户齐民（含秦晖大共同体对照）</option>
+                <option value="tilly">蒂利/许田波：多中心竞争与统治者妥协</option>
+                <option value="scott">詹姆斯·斯科特：国家可读化与地方自治</option>
+                <option value="duara">杜赞奇/安德森：历史账本与线性目的论</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:5px;">步骤 4：关联区域视角（可选）</label>
+            <select id="f-region" class="select-field">
+              <option value="通用东亚日常视角">通用东亚日常视角（不限定地域）</option>
+              <option value="南粤—香港（海洋契约与财税账本）">南粤—香港（海洋契约与财税账本）</option>
+              <option value="吴越—上海（精密工商与产权保障）">吴越—上海（精密工商与产权保障）</option>
+              <option value="巴蜀（盆地资源定价与地方债务）">巴蜀（盆地资源定价与地方债务）</option>
+            </select>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);padding:8px 10px;border-radius:6px;background:rgba(15,23,42,0.6);">
+            分寸校验提示：系统会自动在生成大纲中附带「仅用结构诊断，不绑架未验证时间表」的边界提醒。
+          </div>
+        </div>
+        <div>
+          <label style="font-size:12px;color:var(--text-secondary);display:block;margin-bottom:5px;">实时生成的结构化推演大纲：</label>
+          <pre id="formula-output" class="output-pre"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast">已复制到剪贴板</div>
+
+<script>
+/* ================= DATA REPOSITORY ================= */
+const NODE_DATA = {
+  A1: {
+    tag: "系统 A · 起点", tagClass: "badge-red",
+    title: "A1. 超政治尺度 + 国家可读化",
+    summary: "跨越多语言、多生态疆域强行维持单一中央，必然要求消除地方差异以便征税与管控。",
+    mechanism: "《诸夏之声》称之为「尺度诅咒」；耶鲁学者詹姆斯·斯科特在《国家的视角》中将其定义为「可读性（Legibility）」——中央必须统一文字、废除方言、登记户籍，把活生生的地方共同体拉平成账本上的数字。",
+    symptom: "全国统一教材与审批口径、方言媒体萎缩、跨省空降主官、地方特色规划被「一刀切」叫停。",
+    vars: "S（尺度过大）↑ · I（地方差异）↓"
+  },
+  A2: {
+    tag: "系统 A · 社会结构", tagClass: "badge-red",
+    title: "A2. 消灭凝结核 → 编户齐民原子化",
+    summary: "为了防止地方割据，帝国系统性清除宗族、行会、商会与社区自治组织，使个体直接暴露在国家机器面前。",
+    mechanism: "刘仲敬指出「编户齐民文化认为你敢自己还手维持秩序，就已经不是良民了」；秦晖在学理上称之为「大共同体本位对小共同体的压制」。",
+    symptom: "业委会备案卡一年、业主维权群被解散、讨薪被定性扰乱秩序、行业协会由主管部门任命。",
+    vars: "F（自组织/封建度）→ 趋近于 0"
+  },
+  A3: {
+    tag: "系统 A · 运行劣化", tagClass: "badge-red",
+    title: "A3. 财政抽血 + 分布式纠错失灵",
+    summary: "地方失去独立预算与发声传感器，官僚只对上级负责，导致逆向淘汰与财政资源向维稳黑洞倾斜。",
+    mechanism: "沿海与活跃经济区的财税经由中央转移支付，优先流向常备维稳开支、边疆高压控制与低效政绩工程；拔掉自由媒体与地方选举等传感器后，顶层陷入信息闭环。",
+    symptom: "打 12345 踢皮球、地方发不出工资却仍要上缴、统计数字报喜不报忧、新书记空降推倒前任规划。",
+    vars: "R（财政留存）↓ · C（竞争压力）= 0"
+  },
+  A4: {
+    tag: "系统 A · 终局风险", tagClass: "badge-red",
+    title: "A4. 无水密隔舱 → 周期性全面崩塌",
+    summary: "庞大帝国如同一艘没有水密隔舱的巨轮，一旦财政僵固与基层失控到达临界点，就会触发全局性无序震荡。",
+    mechanism: "刘仲敬在《访谈048》中提出「帝国财政僵固性」：绝大部分预算被锁死在官僚人头费与维稳中，机动余地极小。历史上东汉末、唐末、明末均在盛世余晖后骤然崩塌。",
+    symptom: "地方债全面承压、信用收缩、基层治理外包或失能。注：分析模型仅采纳结构性脆弱诊断，不背书具体年份末世预言。",
+    vars: "系统熵增达到阈值 → 触发崩溃或外部输入重构"
+  },
+  B1: {
+    tag: "系统 B · 根基", tagClass: "badge-green",
+    title: "B1. 微观凝结核再生（再封建化）",
+    summary: "「封建」在此指多中心、契约与法团自治，而非课本中的地主剥削；一切宪政秩序都从社区能自己办小事开始。",
+    mechanism: "刘仲敬强调「封建文化是法团自治文化，首先应自己维持基本秩序，其次产生各类协会自我管理」。没有 L1/L2 的真实组织存量，任何顶层宪法都是一张废纸。",
+    symptom: "社区自发互助与巡逻、独立业委会与行业互助会、基于本地商誉运作的商会与信任网络。",
+    vars: "F（自组织密度）↑ · 成为一切后续演化的先决条件"
+  },
+  B2: {
+    tag: "系统 B · 实体成型", tagClass: "badge-green",
+    title: "B2. 账本本地留存 + 可控邦国尺度",
+    summary: "将治理半径缩小到「城际列车可跑遍全境」的尺度，让纳税人看清每一分钱的去向，并恢复本地语言与历史记忆。",
+    mechanism: "对应《诸夏之声》与杜赞奇/安德森的论述：破除「自古以来大一统」线性史观，让真实的地方财政利益与地方记忆重新对齐。",
+    symptom: "税收优先投入本地医疗与学校、地方预算公开可问责、母语与本地史获得制度性保护。",
+    vars: "S（尺度可控）↑ · R（财权留存）↑ · I（认同激活）↑"
+  },
+  B3: {
+    tag: "系统 B · 核心约束", tagClass: "badge-green",
+    title: "B3. 多中心竞争机制（蒂利 / 许田波）",
+    summary: "防止小邦变成「小暴政」的根本机制不是道德说教，而是周边存在可以「用脚投票」的替代邦国。",
+    mechanism: "查尔斯·蒂利与许田波指出：欧洲之所以未沦为单一专制帝国，是因为资本、商人和学者随时可以渡河逃往邻国，迫使君主通过议会、普通法与产权保护来换取税收。",
+    symptom: "跨邦资本与人才自由流动、邻邦自由媒体形成舆论监督、法治营商环境成为核心竞争力。",
+    vars: "C（多中心竞争压力）↑"
+  },
+  B4: {
+    tag: "系统 B · 稳态红利", tagClass: "badge-green",
+    title: "B4. 统治者妥协 → 宪政水密隔舱",
+    summary: "局部犯错只在局部换人与纠偏，不会拖垮整个东亚；成熟邦国再基于平等自愿原则签署自贸或协防条约。",
+    mechanism: "遵循「先有邦，后有联」演化顺序律（如美国十三州与瑞士各州先有百年自治实体，后签联邦契约），兼顾政治主权分散（防暴政）与经济市场联通（保效率）。",
+    symptom: "类似欧盟或北欧的「主权独立 + 自由贸易 + 人员往来」架构，消除单一中央误判拖累全国的宿命。",
+    vars: "S/F/R/C/I 达到动态均衡"
+  },
+  X1: {
+    tag: "压力测试 · 失效 A", tagClass: "badge-amber",
+    title: "⚠ 失效模式 A：巴尔干化 / 军阀混战陷阱",
+    summary: "当大一统框架突发解体（S 骤降），但社会自组织度 F 仍接近于零时，不会自动长出荷兰或瑞士。",
+    mechanism: "缺乏独立法院、商会与公民社会承接的权力真空，极易被暴力团伙、军阀或地方小暴君填补，演变为族群冲突与长期内耗（民国四川防区制、南斯拉夫解体均为警示）。",
+    symptom: "模型补丁：必须坚持「提升 F（封建化/法团建设）」优先于或同步于「缩小 S」，绝不浪漫化「大洪水」。",
+    vars: "触发条件：S 骤降 + F < 30"
+  },
+  X2: {
+    tag: "压力测试 · 失效 B", tagClass: "badge-amber",
+    title: "⚠ 失效模式 B：规模经济丧失与安全困境",
+    summary: "如果小邦独立后彼此筑起关税高墙、互不协作，将付出沉重的市场割裂与外部安全代价。",
+    mechanism: "批评者常质疑小国造不了大基建或易被外部强权逐个击破。若陷入狭隘地方保护主义，确实会导致经济效率骤降。",
+    symptom: "模型补丁：严格区分「政治主权分散」与「经济市场联通」，通过跨邦自贸协定与共同安全条约对冲规模劣势。",
+    vars: "触发条件：主权独立但拒绝跨邦契约联通"
+  },
+  X3: {
+    tag: "压力测试 · 失效 C", tagClass: "badge-amber",
+    title: "⚠ 失效模式 C：空壳民族发明（符号空转）",
+    summary: "只有网络画地图、造国旗、讲祖先故事（高 I），却完全没有现实社区组织（F）与本地账本实力（R）。",
+    mechanism: "脱离现实利益与实体共同体的「民族发明」会沦为亚文化圈内的角色扮演（Cosplay），不仅无法说服本地普通纳税人，还极易被外界污名化。",
+    symptom: "模型补丁：先有能办事的地方组织与清晰财税账本，再谈叙事与符号。",
+    vars: "触发条件：I > 70 但 F < 35 且 R < 35"
+  }
+};
+
+const VAR_META = [
+  { key: "S", name: "S · 政治尺度可控度", low: "0 = 超尺度大一统帝国", high: "100 = 城际可控邦国" },
+  { key: "F", name: "F · 自组织 / 封建密度", low: "0 = 原子化编户齐民", high: "100 = 成熟法团与社区自治" },
+  { key: "R", name: "R · 财政与秩序留存率", low: "0 = 税收上缴/官员空降", high: "100 = 本地账本本地问责" },
+  { key: "C", name: "C · 多中心竞争压力", low: "0 = 垄断无处可逃", high: "100 = 资本人才用脚投票" },
+  { key: "I", name: "I · 地方记忆与叙事", low: "0 = 单一线性大一统叙事", high: "100 = 母语/乡土认同激活" }
+];
+
+const SIM_PRESETS = [
+  { id: "empire", label: "帝国编户现状", vals: { S: 15, F: 18, R: 20, C: 12, I: 25 } },
+  { id: "ideal", label: "理想诸夏宪制稳态", vals: { S: 85, F: 82, R: 85, C: 88, I: 78 } },
+  { id: "balkan", label: "⚠ 失效 A：无凝结核解体", vals: { S: 82, F: 16, R: 35, C: 40, I: 72 } },
+  { id: "cosplay", label: "⚠ 失效 C：网络空壳发明", vals: { S: 25, F: 20, R: 18, C: 15, I: 88 } },
+  { id: "canton", label: "样本：南粤—香港潜能", vals: { S: 86, F: 76, R: 84, C: 90, I: 88 } },
+  { id: "wuyue", label: "样本：吴越—上海潜能", vals: { S: 84, F: 64, R: 92, C: 92, I: 66 } },
+  { id: "bashu", label: "样本：巴蜀潜能", vals: { S: 70, F: 50, R: 44, C: 36, I: 84 } }
+];
+
+const SCENARIOS = [
+  { var: "F", title: "报警两小时没人来，自己还手算互殴", a: "编户齐民：不许自己维持秩序，官家也不兜底", b: "封建化：社区具备基本治安自理与正当防卫习惯法" },
+  { var: "F", title: "业主投票换物业，被街道以「不稳定」叫停", a: "横向法团自治被视为对行政权威的威胁", b: "业委会作为独立法团，依法自主签约与问责" },
+  { var: "S", title: "打 12345 投诉，转三个部门回到原地", a: "治理尺度过大，基层无权决策，一切只能向上推诿", b: "缩小治理半径，本地议员与社区主管直接担责" },
+  { var: "R", title: "地方发不出工资，却仍在给中央上缴税收", a: "财权全在上面，地方只背债背锅无预算决定权", b: "本地税收留存本地，跨区互助须经本地议会签约" },
+  { var: "S", title: "新书记空降，前任城市规划全部推倒重来", a: "没有地方法统，地方命运随上级人事意志摇摆", b: "地方宪制与长期契约约束主官，政策由本地选民决定" },
+  { var: "F", title: "外卖骑手被随意罚款，只能面对平台客服", a: "缺乏独立工会与行会，个体赤手空拳面对庞然大物", b: "专业行会代表成员集体议价，重建中观保护层" },
+  { var: "I", title: "方言节目越来越少，学校只许说普通话", a: "国家可读化：拉平语言差异，就是在拉平共同体", b: "母语与本地史受制度保护，保留多元文化基因库" },
+  { var: "R", title: "四川水电低价外送，本地夏天却限电", a: "能源定价权被央企垄断，形成资源抽调与补贴依附", b: "地方拥有自然资源自主定价与收益留存权" },
+  { var: "F", title: "疫情自救团购与民间救灾被嫌「私自组织」", a: "平时严禁自组织，灾难来临时只能被动等待救援", b: "民间互助社团与志愿者网络构成灾时第一道水密隔舱" },
+  { var: "R", title: "孩子上学看户口，不看你在本地交了多少税", a: "现代编户制度：按户籍格子分配基本公共权利", b: "本地纳税人契约：在本地纳税即享有本地教育与选举权" },
+  { var: "I", title: "同乡会、宗祠修族谱也要求「正确导向」", a: "连祖先叙事都要垄断，防止长出不受控的认同", b: "归还地方记忆，社区自主书写乡土史与家族传统" },
+  { var: "F", title: "小区群提议「自己排班巡逻」，没人敢接话", a: "费拉惯性：习惯消费免费秩序，恐惧承担组织责任", b: "封建化的第一步：从自己承担一点基本公共秩序开始" }
+];
+
+const REGIONS = {
+  canton: {
+    id: "canton",
+    name: "南粤—香港",
+    archetype: "海洋商业与普通法契约带",
+    badgeClass: "badge-green",
+    role: "理论中的「秩序前锋 / 技术输液管与缓冲共生体」；财税净输出最明显，商业与方言认同底蕴极强。",
+    scores: { S: 86, F: 76, R: 84, C: 90, I: 88 },
+    details: [
+      { k: "S 政治尺度", v: "珠三角核心都市圈城际 1–2 小时全覆盖，人口与产业高度集聚于珠江口，治理半径极佳。" },
+      { k: "F 自组织密度", v: "宗族祠堂网、潮汕/广府商业信任链与香港普通法/专业社团记忆兼具；近年横向社团承压明显。" },
+      { k: "R 财政与秩序", v: "全国最大财税净贡献区之一，本地账本极具说服力；但无独立预算保留权与地方防务。" },
+      { k: "C 外部竞争", v: "直面南海、东南亚与全球海洋航运金融，天然对国际规则与资本流动高度敏感。" },
+      { k: "I 文化认同", v: "粤语书面语、流行文化（港片/粤语歌）与海外侨网完备，历史脉络从南越国延续至民国西南自治。" }
+    ],
+    risks: [
+      "【内部异质性撕裂】广府、潮汕、客家差异及深莞数千万非粤语新移民并存；若叙事滑向血统排外，必将把新移民推向大一统中央，必须转型为「本地纳税人契约认同」。",
+      "【核心税源严控效应】正因财税占比极高，中央对其人事与军事控制优先级最高，激进博弈物理代价极大。",
+      "【输液管退化风险】若香港普通法与自由港功能持续编户化，南粤将失去最近的现成制度锚点。"
+    ],
+    hooks: "广东税收净上缴与本地医疗养老落差、粤语节目存续、民企产权安全感、香港旧商会与街坊会变迁。"
+  },
+  wuyue: {
+    id: "wuyue",
+    name: "吴越—上海",
+    archetype: "精密工商与国际金融带",
+    badgeClass: "badge-blue",
+    role: "东亚资本密度、民营制造业与国际金融契约传统最强的净财税输出区，对产权保护与法治环境最为敏感。",
+    scores: { S: 84, F: 64, R: 92, C: 92, I: 66 },
+    details: [
+      { k: "S 政治尺度", v: "长三角高铁与产业链一体化程度全国最高，沪苏杭甬天然构成紧凑的超级城市群邦国尺度。" },
+      { k: "F 自组织密度", v: "浙商/苏商民营产业集群与商事契约习惯深厚；但上海等超大都市的普通市民生活高度原子化。" },
+      { k: "R 财政与秩序", v: "全国最强财政盈余输出区，对「共同富裕」与跨省抽调极为敏感；但历来缺乏武备传统。" },
+      { k: "C 外部竞争", v: "面向太平洋与全球制造业/金融供应链，资本外流与跨国合规压力直接构成外部约束。" },
+      { k: "I 文化认同", v: "海派契约精神、江南士商文化精致；但年轻一代吴语（沪语/浙语）退化速度快于粤语与川话。" }
+    ],
+    risks: [
+      "【文弱商邦困境】太湖平原无险可守且长期缺乏地方防卫传统，历史上富庶却屡遭北方军事力量南下收割。",
+      "【方言传承断层】相较于粤语和四川话，吴语在新生代中的日常使用率大幅下滑，文化边界相对柔弱。",
+      "【大都市原子化】超大规模商业社会虽重契约，但基层社区自卫与互助韧性在极端封控下暴露出脆弱性。"
+    ],
+    hooks: "上海/江浙财政盈余去向、民营老板产权安全感与出海潮、沪语保护、契约精神与封控记忆。"
+  },
+  bashu: {
+    id: "bashu",
+    name: "巴蜀",
+    archetype: "内陆盆地与山地资源带",
+    badgeClass: "badge-amber",
+    role: "地理围合最清晰的内陆独立生态样本与「大蜀民国」符号原型，兼具盆地自治史与「赞米亚」地理阻隔特征。",
+    scores: { S: 70, F: 50, R: 44, C: 36, I: 84 },
+    details: [
+      { k: "S 政治尺度", v: "秦岭、横断山脉与三峡构成天然国境线；但川渝总人口超 1.1 亿且存在成渝双核张力，体量偏大。" },
+      { k: "F 自组织密度", v: "近代有袍哥与保路同志会强动员史；1950 年代三线建设后国企化与体制依赖显著增强，现代行会偏弱。" },
+      { k: "R 财政与秩序", v: "表面为中央转移支付净受援大省，但隐藏账本是水电（西电东送）与天然气被行政低价抽调。" },
+      { k: "C 外部竞争", v: "深居内陆无出海口，对外贸易依赖长江下游与周边通道，外部竞争压力较沿海明显偏低。" },
+      { k: "I 文化认同", v: "四川话同化力极强，古蜀三星堆、前后蜀与辛亥保路运动构成辨识度极高的文化记忆。" }
+    ],
+    risks: [
+      "【转移支付反诘（核心痛点）】脱离中央补贴后短期财政缺口与地方债如何兜底？必须直面「资源自主定价 + 压缩臃肿官僚」的剧烈阵痛。",
+      "【盆地内卷与防区制魔咒】缺乏海洋贸易窗口，历史上割据政权易陷入内部军阀互斗（如民国川军数百次内战）。",
+      "【成渝撕裂与符号空转】成都与重庆利益分配微妙；网上「大蜀民国」易滑向失效模式 C（符号过热、实体组织缺位）。"
+    ],
+    hooks: "「四川发电送沿海、本地夏天限电」的资源定价权、空降官员政绩债、四川话与保路历史记忆。"
+  },
+  north: {
+    id: "north",
+    name: "北方核心官僚带",
+    archetype: "强帝国遗产与高阻转型区（幽燕/中原/秦晋）",
+    badgeClass: "badge-red",
+    role: "历代郡县大一统发源与强化核心区，国企、体制内人口与帝国意识形态密度最高，是模型中的最大转型难点。",
+    scores: { S: 42, F: 24, R: 32, C: 28, I: 38 },
+    details: [
+      { k: "S 政治尺度", v: "华北平原一马平川、无天然阻隔，历史上极易形成高度集权的中央军事官僚枢纽。" },
+      { k: "F 自组织密度", v: "体制内单位制与编户化程度全国最深，民间独立商业法团发育度低（晋商等旧传统已断裂）。" },
+      { k: "R 财政与秩序", v: "高度依赖中央权力虹吸（京畿）或转移支付与煤炭/国企财政，脱离中央后的账本重塑难度极大。" },
+      { k: "C 外部竞争", v: "除环渤海港口外整体偏内向，市场竞争与外向贸易占比低于东南沿海。" },
+      { k: "I 文化认同", v: "普通话即以北方官话为基底，普通民众最容易将自身地方利益与「大一统帝国荣誉」混为一谈。" }
+    ],
+    risks: [
+      "【高度依赖体制秩序】一旦中央财政收缩，最易出现失效模式 A（无凝结核下的秩序真空与民粹反弹）。",
+      "【认同剥离困难】本地记忆被官修「正统大一统叙事」深度覆盖，区分「家乡利益」与「帝国利益」门槛最高。"
+    ],
+    hooks: "环京贫困带与首都虹吸效应、山西煤炭资源收益外流、东北/华北国企改制后无人兜底的民生账本。"
+  },
+  asia: {
+    id: "asia",
+    name: "诸亚内亚与边疆带",
+    archetype: "共主帝国遗留谱系（满洲/南蒙/图博/东突）",
+    badgeClass: "badge-purple",
+    role: "清朝通过「共主帝国」而非郡县同化并入的边疆地带；维稳财政消耗极大，在模型中与汉地「诸夏」分列。",
+    scores: { S: 62, F: 58, R: 36, C: 52, I: 90 },
+    details: [
+      { k: "S 政治尺度", v: "地域辽阔但人口相对稀疏，生态与农耕核心区截然不同（草原、高原、绿洲、寒温带重工业区）。" },
+      { k: "F 自组织密度", v: "图博/东突存在深厚宗教与部落社群传统（现实受极高强度管控）；满洲面临老工业基地人口外流与国企化。" },
+      { k: "R 财政与秩序", v: "现行体制下维稳与驻军开支构成中央财政黑洞，同时当地矿产、油气、林木资源由央企主导开发。" },
+      { k: "C 外部竞争", v: "地缘紧邻俄罗斯、中亚、日韩与南亚，天然处于欧亚地缘政治博弈前沿。" },
+      { k: "I 文化认同", v: "拥有独立语言、文字、宗教或近代建国记忆（如满洲），与「中华民族」超民族叙事张力最剧烈。" }
+    ],
+    risks: [
+      "【族群冲突与地缘大国介入】历史迁入人口与原住族群之间存在深刻张力，且极易卷入俄、印、中亚等外部地缘角力。",
+      "【满洲老工业空心化】东北面临严重人口老龄化与资本流出，仅靠历史记忆无法解决现实产业复兴问题。"
+    ],
+    hooks: "边疆高压维稳的巨额隐性财政账单、东北国企衰落后的本地社保缺口、共主帝国历史与现代民族国家边界的错位。"
+  }
+};
+
+const REBUTTALS = [
+  { q: "「分裂必然天天打仗、民不聊生，看看巴尔干和中东！」", a: "巴尔干和中东动荡，恰恰是因为帝国高压统治数百年、压制了地方自治底子（F 过低），这反而证明必须尽早培育地方自组织（再封建化）。同时，大一统从未让东亚免于战乱，历代改朝换代无水密隔舱，导致的人口锐减远超欧洲多国体系。" },
+  { q: "「小国没有规模经济，造不了高铁、航母和统一大市场！」", a: "荷兰、瑞士、新加坡国土不大，人均富裕与科技水平却名列前茅。关键在于区分「政治主权独立」与「市场签约联通」——完全可以像欧盟一样主权分散（防暴政）、市场联通（保效率），避免一个中央的错误决策让十四亿人陪葬。" },
+  { q: "「没有中央转移支付，穷省和内陆怎么活？」", a: "转移支付的钱本来就是地方交上去的，而且相当比例损耗在庞大官僚与维稳黑洞里。此外，内陆省份的水电、煤炭、油气常被行政低价抽调。区域互助可以通过各邦平等签约实现，不必依赖一个不可问责的超级中央。" },
+  { q: "「刘仲敬的『大洪水时间表』早就落空了，这套理论不可证伪！」", a: "必须坦然承认刘仲敬的具体年份预测失手过，且其「轻史料」方法论存在硬伤。但在本模型中，我们严格剥离末世时间表，只保留经得起现实与主流政治学（蒂利、许田波、斯科特、秦晖）检验的制度诊断：地方有没有财权？居民能不能自己组织？" },
+  { q: "「『封建』就是落后愚昧，提封建化是开历史倒车！」", a: "此处的「封建」不是中学课本里的地主剥削，而是多中心权力、契约制与法团自治。现代议会、大学自治、城市宪章与法治传统，恰恰都是从欧洲中世纪多中心封建结构里演化出来的。" }
+];
+
+/* ================= STATE & UTILITIES ================= */
+let simVals = { ...SIM_PRESETS[0].vals };
+let currentSimDraw = { ...simVals };
+let activeRegion = "canton";
+let compareRegion = "bashu";
+let regDrawA = { ...REGIONS.canton.scores };
+let regDrawB = { ...REGIONS.bashu.scores };
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function copyText(text, msg = "已复制到剪贴板") {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+  } else {
+    fallbackCopy(text, msg);
+  }
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  document.body.removeChild(ta);
+  showToast(msg);
+}
+
+/* ================= TABS ================= */
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  });
+});
+
+/* ================= TAB 1: NODE INSPECTOR & FAILURE TOGGLE ================= */
+function renderInspector(nodeId) {
+  const d = NODE_DATA[nodeId];
+  if (!d) return;
+  document.querySelectorAll(".svg-node").forEach(n => n.classList.toggle("selected", n.dataset.node === nodeId));
+  document.getElementById("node-inspector").innerHTML = `
+    <div>
+      <span class="badge ${d.tagClass}">${d.tag}</span>
+      <h2 style="font-size:18px;margin-top:10px;line-height:1.35;">${d.title}</h2>
+      <p style="font-size:13.5px;color:var(--text-secondary);margin-top:6px;">${d.summary}</p>
+    </div>
+    <div class="inspector-section">
+      <div class="inspector-label">理论机理与学理锚点</div>
+      <div style="font-size:13px;">${d.mechanism}</div>
+    </div>
+    <div class="inspector-section">
+      <div class="inspector-label">现实切片 / 补丁指向</div>
+      <div style="font-size:13px;">${d.symptom}</div>
+    </div>
+    <div class="inspector-section" style="margin-top:auto;">
+      <div class="inspector-label">关联核心变量状态</div>
+      <div style="font-size:13px;font-weight:700;color:var(--accent);">${d.vars}</div>
+    </div>
+  `;
+}
+
+document.querySelectorAll(".svg-node").forEach(node => {
+  node.addEventListener("click", () => renderInspector(node.dataset.node));
+});
+
+const toggleFailBtn = document.getElementById("toggle-failure-btn");
+let failureVisible = true;
+toggleFailBtn.addEventListener("click", () => {
+  failureVisible = !failureVisible;
+  document.getElementById("failure-layer").classList.toggle("hidden", !failureVisible);
+  toggleFailBtn.classList.toggle("active", failureVisible);
+  toggleFailBtn.textContent = failureVisible ? "⚡ 失效分岔警报：已开启" : "⚡ 失效分岔警报：已隐藏";
+});
+
+/* ================= RADAR CHART ENGINE (SMOOTH SVG LERP) ================= */
+const RADAR_AXES = [
+  { key: "S", label: "S 尺度可控" },
+  { key: "F", label: "F 自组织度" },
+  { key: "R", label: "R 财政留存" },
+  { key: "C", label: "C 多中心竞争" },
+  { key: "I", label: "I 地方记忆" }
+];
+
+function polarPoint(cx, cy, r, idx, total = 5) {
+  const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / total;
+  return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+}
+
+function renderRadarSVG(svgId, valsA, valsB = null) {
+  const svg = document.getElementById(svgId);
+  const cx = 180, cy = 152, maxR = 104;
+  let html = "";
+
+  // Concentric pentagons
+  [25, 50, 75, 100].forEach(level => {
+    const pts = RADAR_AXES.map((_, i) => polarPoint(cx, cy, (maxR * level) / 100, i).join(",")).join(" ");
+    html += `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="1"/>`;
+  });
+
+  // Spokes & Labels
+  RADAR_AXES.forEach((ax, i) => {
+    const [x, y] = polarPoint(cx, cy, maxR, i);
+    const [lx, ly] = polarPoint(cx, cy, maxR + 26, i);
+    html += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(148,163,184,0.2)" stroke-width="1"/>`;
+    html += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" fill="#cbd5e1" font-size="11.5" font-weight="600">${ax.label}</text>`;
+  });
+
+  // Polygon B (optional comparison)
+  if (valsB) {
+    const ptsB = RADAR_AXES.map((ax, i) => polarPoint(cx, cy, (maxR * valsB[ax.key]) / 100, i).join(",")).join(" ");
+    html += `<polygon points="${ptsB}" fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 3"/>`;
+    RADAR_AXES.forEach((ax, i) => {
+      const [px, py] = polarPoint(cx, cy, (maxR * valsB[ax.key]) / 100, i);
+      html += `<circle cx="${px}" cy="${py}" r="3.5" fill="#38bdf8"/>`;
+    });
+  }
+
+  // Polygon A (primary)
+  const colorA = valsB ? "#10b981" : (valsA.F < 35 && valsA.S > 65 ? "#f59e0b" : (valsA.F + valsA.R + valsA.C) / 3 >= 60 ? "#10b981" : "#f43f5e");
+  const fillA = valsB ? "rgba(16,185,129,0.24)" : (colorA === "#f59e0b" ? "rgba(245,158,11,0.24)" : colorA === "#10b981" ? "rgba(16,185,129,0.24)" : "rgba(244,63,94,0.22)");
+  const ptsA = RADAR_AXES.map((ax, i) => polarPoint(cx, cy, (maxR * valsA[ax.key]) / 100, i).join(",")).join(" ");
+  html += `<polygon points="${ptsA}" fill="${fillA}" stroke="${colorA}" stroke-width="2.4"/>`;
+  RADAR_AXES.forEach((ax, i) => {
+    const [px, py] = polarPoint(cx, cy, (maxR * valsA[ax.key]) / 100, i);
+    html += `<circle cx="${px}" cy="${py}" r="4.2" fill="${colorA}" stroke="#070b14" stroke-width="1.5"/>`;
+  });
+
+  svg.innerHTML = html;
+}
+
+/* ================= TAB 2: SIMULATOR ================= */
+function buildSimulator() {
+  const presetBar = document.getElementById("preset-bar");
+  SIM_PRESETS.forEach((p, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "btn btn-pill" + (idx === 0 ? " active" : "");
+    btn.textContent = p.label;
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#preset-bar .btn-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      simVals = { ...p.vals };
+      syncSliders();
+      updateSimReadout();
+    });
+    presetBar.appendChild(btn);
+  });
+
+  const sg = document.getElementById("slider-group");
+  VAR_META.forEach(m => {
+    const div = document.createElement("div");
+    div.className = "slider-item";
+    div.innerHTML = `
+      <div class="slider-header">
+        <span>${m.name}</span>
+        <span class="slider-val" id="val-${m.key}">${simVals[m.key]}</span>
+      </div>
+      <input type="range" min="0" max="100" value="${simVals[m.key]}" id="range-${m.key}" />
+      <div class="slider-desc"><span>${m.low}</span><span>${m.high}</span></div>
+    `;
+    sg.appendChild(div);
+    div.querySelector("input").addEventListener("input", e => {
+      simVals[m.key] = Number(e.target.value);
+      document.getElementById("val-" + m.key).textContent = simVals[m.key];
+      document.querySelectorAll("#preset-bar .btn-pill").forEach(b => b.classList.remove("active"));
+      updateSimReadout();
+    });
+  });
+}
+
+function syncSliders() {
+  VAR_META.forEach(m => {
+    document.getElementById("range-" + m.key).value = simVals[m.key];
+    document.getElementById("val-" + m.key).textContent = simVals[m.key];
+  });
+}
+
+function computeSimDiagnosis(v) {
+  const exoDependence = Math.round(Math.max(0, Math.min(100, (100 - v.S) * 0.4 + (100 - v.F) * 0.35 + (100 - v.C) * 0.25)));
+  const selfCorrection = Math.round(v.F * 0.35 + v.R * 0.25 + v.C * 0.25 + v.S * 0.15);
+  const balkanRisk = Math.round(Math.max(0, Math.min(100, (v.S - v.F) * 0.85 + (100 - v.R) * 0.35)));
+  const emptyShellRisk = Math.round(Math.max(0, Math.min(100, (v.I - (v.F + v.R) / 2) * 1.15)));
+  const stabilityScore = Math.round((v.S + v.F * 1.3 + v.R * 1.2 + v.C * 1.1 + v.I * 0.7) / 5.3);
+
+  let state = "", desc = "", color = "var(--accent)", badge = "badge-blue";
+  if (v.S >= 65 && v.F < 35) {
+    state = "⚠ 高危分岔：巴尔干化 / 军阀混战陷阱（失效模式 A）";
+    desc = "政治尺度骤然缩小，但社会自组织与法团承接力严重不足（F 过低）。缺乏市民社会缓冲的权力真空极易演变为暴力混战或地方小暴君统治。";
+    color = "#fbbf24"; badge = "badge-amber";
+  } else if (v.I >= 70 && v.F < 35 && v.R < 35) {
+    state = "⚠ 符号空转：空壳民族发明陷阱（失效模式 C）";
+    desc = "叙事与身份标签极其活跃（高 I），但缺乏现实基层组织（F）与本地财税账本（R），极易沦为脱离普通人日常痛点的网络亚文化空谈。";
+    color = "#fbbf24"; badge = "badge-amber";
+  } else if (v.S < 35 && v.F < 35 && v.C < 35) {
+    state = "🔴 系统 A 锁定：大一统编户齐民稳态";
+    desc = "超大尺度、原子化社会与零外部竞争相互咬合，形成极权维稳外骨骼；短期看似坚固，但分布式纠错失灵，持续积累财政僵固与无隔舱崩盘风险。";
+    color = "#fb7185"; badge = "badge-red";
+  } else if (v.F >= 68 && v.R >= 68 && v.C >= 65 && v.S >= 65) {
+    state = "🟢 系统 B 达成：诸夏多中心宪制稳态";
+    desc = "具备成熟法团凝结核、清晰本地账本、可控治理尺度与多国竞争安全阀，满足「先有邦、后有联」的良性宪制条件，具备局部纠错的水密隔舱效应。";
+    color = "#34d399"; badge = "badge-green";
+  } else {
+    state = "🔵 混合转型期：结构拉锯与窗口博弈";
+    desc = "各项变量尚未完全收敛。建议优先补强短板变量（尤其是 F 自组织度与 R 本地账本透明度），防止跳过实体组织直接进入高风险政治博弈。";
+    color = "#38bdf8"; badge = "badge-blue";
+  }
+  return { exoDependence, selfCorrection, balkanRisk, emptyShellRisk, stabilityScore, state, desc, color, badge };
+}
+
+function updateSimReadout() {
+  const res = computeSimDiagnosis(simVals);
+  const sb = document.getElementById("sim-score-badge");
+  sb.className = "badge " + res.badge;
+  sb.textContent = `宪制稳态指数：${res.stabilityScore} / 100`;
+
+  const diag = document.getElementById("sim-diagnosis");
+  diag.style.borderColor = res.color;
+  diag.innerHTML = `<h3 style="color:${res.color};font-size:15.5px;">${res.state}</h3><p style="font-size:13px;color:var(--text-secondary);">${res.desc}</p>`;
+
+  const meters = [
+    { label: "极权外骨骼依赖度（高 = 越依赖中央强控）", val: res.exoDependence, col: "#f43f5e" },
+    { label: "分布式纠错与自治能力（高 = 水密隔舱越稳）", val: res.selfCorrection, col: "#10b981" },
+    { label: "巴尔干化 / 失序解体风险（失效 A 指数）", val: res.balkanRisk, col: "#f59e0b" },
+    { label: "空壳符号化风险（失效 C 指数）", val: res.emptyShellRisk, col: "#a78bfa" }
+  ];
+  document.getElementById("sim-meters").innerHTML = meters.map(m => `
+    <div>
+      <div class="meter-row-top"><span>${m.label}</span><strong style="color:${m.col};">${m.val}%</strong></div>
+      <div class="meter-track"><div class="meter-fill" style="width:${m.val}%;background:${m.col};"></div></div>
+    </div>
+  `).join("");
+}
+
+document.getElementById("copy-sim-btn").addEventListener("click", () => {
+  const res = computeSimDiagnosis(simVals);
+  const md = `### 诸夏模型五变量推演报告\n- **变量参数：** S(尺度可控)=${simVals.S} | F(自组织)=${simVals.F} | R(财政留存)=${simVals.R} | C(多中心竞争)=${simVals.C} | I(地方记忆)=${simVals.I}\n- **稳态判定：** ${res.state}（综合指数 ${res.stabilityScore}/100）\n- **机理说明：** ${res.desc}\n- **风险指标：** 极权外骨骼依赖 ${res.exoDependence}% | 分布式纠错 ${res.selfCorrection}% | 巴尔干化风险 ${res.balkanRisk}% | 空壳化风险 ${res.emptyShellRisk}%`;
+  copyText(md, "已复制当前沙盘推演 Markdown 报告");
+});
+
+/* ================= TAB 3: LAYERS & SCENARIOS ================= */
+function renderScenarios(filter = "ALL") {
+  const list = filter === "ALL" ? SCENARIOS : SCENARIOS.filter(s => s.var === filter);
+  const badgeMap = { F: "badge-purple", R: "badge-green", S: "badge-blue", I: "badge-amber" };
+  document.getElementById("scenario-grid").innerHTML = list.map(s => `
+    <div class="scenario-card">
+      <div class="scenario-head">
+        <span>${s.title}</span>
+        <span class="badge ${badgeMap[s.var]}">${s.var}</span>
+      </div>
+      <div class="compare-split">
+        <div class="split-a"><strong>编户现状：</strong><br/>${s.a}</div>
+        <div class="split-b"><strong>封建转化：</strong><br/>${s.b}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+document.querySelectorAll("#layer-filters .btn-pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#layer-filters .btn-pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderScenarios(btn.dataset.filter);
+  });
+});
+
+/* ================= TAB 4: REGIONAL SUB-MODELS ================= */
+function buildRegions() {
+  const sel = document.getElementById("region-selector");
+  const cmp = document.getElementById("compare-region-select");
+  cmp.innerHTML = `<option value="none">不叠加对比</option>` + Object.values(REGIONS).map(r => `<option value="${r.id}">${r.name}</option>`).join("");
+  cmp.value = compareRegion;
+
+  Object.values(REGIONS).forEach(r => {
+    const btn = document.createElement("button");
+    btn.className = "region-chip" + (r.id === activeRegion ? " active" : "");
+    btn.dataset.id = r.id;
+    btn.innerHTML = `<strong>${r.name}</strong><span>${r.archetype}</span>`;
+    btn.addEventListener("click", () => {
+      activeRegion = r.id;
+      document.querySelectorAll(".region-chip").forEach(c => c.classList.toggle("active", c.dataset.id === activeRegion));
+      renderRegionDetail();
+    });
+    sel.appendChild(btn);
+  });
+
+  cmp.addEventListener("change", e => {
+    compareRegion = e.target.value;
+    if (compareRegion !== "none") regDrawB = { ...REGIONS[compareRegion].scores };
+  });
+}
+
+function renderRegionDetail() {
+  const r = REGIONS[activeRegion];
+  document.getElementById("region-detail-card").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
+      <div>
+        <span class="badge ${r.badgeClass}">${r.archetype}</span>
+        <h2 style="font-size:21px;margin-top:8px;">${r.name} · 区域子模型</h2>
+      </div>
+      <div style="text-align:right;font-family:ui-monospace,monospace;font-size:12px;color:var(--text-secondary);">
+        S:${r.scores.S} · F:${r.scores.F} · R:${r.scores.R}<br/>C:${r.scores.C} · I:${r.scores.I}
+      </div>
+    </div>
+    <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:16px;padding:12px;border-radius:10px;background:rgba(15,23,42,0.65);border:1px solid var(--border-subtle);">${r.role}</p>
+    <table class="var-table">
+      <thead><tr><th style="width:24%;">诊断变量</th><th>结构现状与演化特征</th></tr></thead>
+      <tbody>
+        ${r.details.map(d => `<tr><td><strong>${d.k}</strong></td><td>${d.v}</td></tr>`).join("")}
+      </tbody>
+    </table>
+  `;
+
+  document.getElementById("region-risks").innerHTML = r.risks.map(x => `<li>${x}</li>`).join("");
+  document.getElementById("region-hooks").textContent = r.hooks;
+}
+
+/* ================= TAB 5: REBUTTALS & FORMULA BUILDER ================= */
+function buildRebuttals() {
+  const box = document.getElementById("rebuttal-list");
+  REBUTTALS.forEach((item, idx) => {
+    const card = document.createElement("div");
+    card.className = "rebuttal-card" + (idx === 0 ? " open" : "");
+    card.innerHTML = `<div class="rebuttal-q"><span>${item.q}</span><span>▾</span></div><div class="rebuttal-a">${item.a}</div>`;
+    card.addEventListener("click", () => card.classList.toggle("open"));
+    box.appendChild(card);
+  });
+}
+
+const VAR_EXPLAIN = {
+  F: "横向自组织密度（F）被系统性压制：个体沦为编户齐民，既不许自己维持秩序，又缺乏独立法团（行会/业委会）作为缓冲。",
+  R: "财政与秩序留存率（R）失衡：本地创造的财富或资源收益被中央上收再分配，地方只有背锅义务而无预算问责权。",
+  S: "政治尺度过大（S 诅咒）：信息经多层官僚向上传递必然失真，基层与主官只对上级考核负责，分布式纠错失灵。",
+  C: "缺乏多中心竞争（C=0）：在垄断大一统框架下，普通人与资本缺乏低成本的「用脚投票」通道，管理者缺少妥协动力。",
+  I: "地方记忆与语言被国家「可读化」拉平（I 压制）：单一线性叙事试图用抽象宏大概念覆盖真实的地方共同体认同。"
+};
+
+const ANCHOR_EXPLAIN = {
+  feudal: "对照刘仲敬「法团自治 vs 编户齐民」与秦晖「大共同体本位」：欧洲的议会与法治并非凭空降生，而是从多中心契约与社区自治中生长出来的。",
+  tilly: "引入查尔斯·蒂利与许田波《战争与国家形成》：春秋战国与近代早期欧洲同为多国体系，正是多中心竞争迫使统治者向市民让渡权利；秦政编户极权毁掉了这一安全阀。",
+  scott: "引入詹姆斯·斯科特《国家的视角》：大一统帝国推行「可读性」的本质是为了高效征税与维稳，天然排斥活生生的地方差异与社区自治。",
+  duara: "引入东亚三千年分合时间账本（超 55% 时间处于多国并立）与杜赞奇、安德森研究：所谓「自古以来大一统」是 20 世纪线性目的论建构出的现代神话。"
+};
+
+function updateFormulaOutput() {
+  const scene = document.getElementById("f-scene").value.trim() || "（请输入具体日常场景）";
+  const vKey = document.getElementById("f-var").value;
+  const anchor = document.getElementById("f-anchor").value;
+  const region = document.getElementById("f-region").value;
+
+  const out = `## 诸夏—封建化四步推演大纲
+
+### 1. 微观切片切入（L1 日常场景）
+> ${scene}
+- **写作动作：** 用 2–3 句白话直接还原现场的无力感，不讲古、不堆黑话，让读者瞬间产生体感共鸣。
+
+### 2. 变量结构归因（调用变量：${vKey}）
+- **核心诊断：** ${VAR_EXPLAIN[vKey]}
+- **区域视角：** ${region}
+
+### 3. 学理对照升维（双轨去神话）
+- **学术锚点：** ${ANCHOR_EXPLAIN[anchor]}
+- **反差设问：** 如果不恢复地方自治与本地账本问责，仅仅寄希望于「上面换个好官」，类似困局是否只会反复重演？
+
+### 4. 落地收束与边界风控（L2/L3 指向）
+- **现实落点：** 把重点从「谁坐中央」挪回「本地有没有能办事的社区组织、本地账本能不能由本地人问责」。
+- **风控自检：** 仅采用结构诊断与法团自治逻辑，主动剥离未验证的时间表预言及刺耳排外标签。`;
+
+  document.getElementById("formula-output").textContent = out;
+}
+
+["f-scene", "f-var", "f-anchor", "f-region"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updateFormulaOutput);
+  document.getElementById(id).addEventListener("change", updateFormulaOutput);
+});
+document.getElementById("copy-formula-btn").addEventListener("click", () => {
+  copyText(document.getElementById("formula-output").textContent, "已复制四步推演 Markdown 大纲");
+});
+
+/* ================= SMOOTH ANIMATION LOOP FOR RADARS ================= */
+function animateRadars() {
+  let simDirty = false;
+  RADAR_AXES.forEach(ax => {
+    const diff = simVals[ax.key] - currentSimDraw[ax.key];
+    if (Math.abs(diff) > 0.15) {
+      currentSimDraw[ax.key] += diff * 0.16;
+      simDirty = true;
+    } else {
+      currentSimDraw[ax.key] = simVals[ax.key];
+    }
+  });
+  if (simDirty || !window._simInit) {
+    renderRadarSVG("sim-radar", currentSimDraw);
+    window._simInit = true;
+  }
+
+  const targetA = REGIONS[activeRegion].scores;
+  const targetB = compareRegion !== "none" ? REGIONS[compareRegion].scores : null;
+  let regDirty = false;
+  RADAR_AXES.forEach(ax => {
+    const dA = targetA[ax.key] - regDrawA[ax.key];
+    if (Math.abs(dA) > 0.15) { regDrawA[ax.key] += dA * 0.16; regDirty = true; }
+    else regDrawA[ax.key] = targetA[ax.key];
+    if (targetB) {
+      const dB = targetB[ax.key] - regDrawB[ax.key];
+      if (Math.abs(dB) > 0.15) { regDrawB[ax.key] += dB * 0.16; regDirty = true; }
+      else regDrawB[ax.key] = targetB[ax.key];
+    }
+  });
+  if (regDirty || window._lastCmp !== compareRegion || !window._regInit) {
+    renderRadarSVG("region-radar", regDrawA, targetB ? regDrawB : null);
+    window._lastCmp = compareRegion;
+    window._regInit = true;
+  }
+
+  requestAnimationFrame(animateRadars);
+}
+
+/* ================= INIT ================= */
+renderInspector("A1");
+buildSimulator();
+updateSimReadout();
+renderScenarios("ALL");
+buildRegions();
+renderRegionDetail();
+buildRebuttals();
+updateFormulaOutput();
+requestAnimationFrame(animateRadars);
+</script>
+</body>
+</html>
