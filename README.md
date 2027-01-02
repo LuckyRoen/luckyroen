@@ -86,6 +86,19 @@
 | **`zhuxia-map-data.json`** | JSON（283 KB） | 沙盘地理边界与分区数据 | [**下载 JSON**](https://github.com/LuckyRoen/luckyroen/raw/main/downloads/zhuxia-map-data.json) |
 | **`downloads/flags/`** | 41 个 SVG 矢量文件 | 逐张预览与单独下载各邦国旗（含历史/备选版） | [**浏览全部 41 面旗帜**](https://github.com/LuckyRoen/luckyroen/tree/main/downloads/flags) |
 
+### X 帖子原图与 30 格国旗包（`zhuxia-flags`）
+
+对应 [X 帖子](https://x.com/RuiXi255/status/2130980333654835529) 的完整素材包（含 8 面 Wikimedia 真矢量 SVG + 30 格三件套 + 整图高清与描摹矢量）：
+
+| 文件 | 格式 / 规格 | 说明 | 下载 |
+| :--- | :--- | :--- | :---: |
+| **`zhuxia-flags-post-pack.zip`** | ZIP（16.0 MB，共 104 个文件） | **完整打包**（原图 + 矢量描摹 SVG + 3504px PNG + 清单说明 + 100 个单旗文件） | [**一键下载整包**](https://github.com/LuckyRoen/luckyroen/raw/main/downloads/zhuxia-flags-post-pack.zip) |
+| **`诸夏多国地图与国旗-高清3504.png`** | PNG（`3504×4672`，2.9 MB） | 整图高清导出，适合直接保存与分享 | [**下载高清 PNG**](https://github.com/LuckyRoen/luckyroen/raw/main/downloads/zhuxia-flags/%E8%AF%B8%E5%A4%8F%E5%A4%9A%E5%9B%BD%E5%9C%B0%E5%9B%BE%E4%B8%8E%E5%9B%BD%E6%97%97-%E9%AB%98%E6%B8%853504.png) |
+| **`诸夏多国地图与国旗-矢量描摹.svg`** | SVG 描摹矢量（5.6 MB） | 整图 vtracer 矢量描摹版 | [**下载矢量 SVG**](https://github.com/LuckyRoen/luckyroen/raw/main/downloads/zhuxia-flags/%E8%AF%B8%E5%A4%8F%E5%A4%9A%E5%9B%BD%E5%9C%B0%E5%9B%BE%E4%B8%8E%E5%9B%BD%E6%97%97-%E7%9F%A2%E9%87%8F%E6%8F%8F%E6%91%B9.svg) |
+| **`原图-帖子图.jpg`** | JPG（`1752×2336`，554 KB） | X 帖子原始高清图 | [**下载原图**](https://github.com/LuckyRoen/luckyroen/raw/main/downloads/zhuxia-flags/%E5%8E%9F%E5%9B%BE-%E5%B8%96%E5%AD%90%E5%9B%BE.jpg) |
+| **`清单与方法说明.md`** | Markdown（6.6 KB） | 30 面旗帜清单、Wikimedia 真矢量来源与精度说明 | [**查看说明**](https://github.com/LuckyRoen/luckyroen/blob/main/downloads/zhuxia-flags/%E6%B8%85%E5%8D%95%E4%B8%8E%E6%96%B9%E6%B3%95%E8%AF%B4%E6%98%8E.md) |
+| **`downloads/zhuxia-flags/flags/`** | 100 个文件（SVG + PNG） | 逐张预览与下载（Wikimedia 真矢量 / 原图裁切 / 描摹 SVG / 1024px PNG） | [**浏览全部 100 个文件**](https://github.com/LuckyRoen/luckyroen/tree/main/downloads/zhuxia-flags/flags) |
+
 ---
 
 ## 生态原则
