@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+  <polygon points="0,0 300,0 300,100 130,100" fill="#0E8A9B"/>
+  <polygon points="0,200 300,200 300,100 130,100" fill="#109A6A"/>
+  <polygon points="0,0 148,100 0,200" fill="#FFFFFF"/>
+  <g transform="translate(54,100)" fill="#0E8A9B">
+    <path d="M10,-26 A26,26 0 1,0 10,26 A20,20 0 1,1 10,-26 Z"/>
+    <polygon points="18,-10 21,-2 29,-2 22,3 25,11 18,6 11,11 14,3 7,-2 15,-2"/>
+  </g>
+</svg>

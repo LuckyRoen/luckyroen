@@ -74,6 +74,20 @@
 
 ---
 
+## 素材下载中心（沙盘矢量图 & 41 面邦国旗帜）
+
+所有公开矢量原图与高清 4K 导出图均可**免登录直接下载**：
+
+| 文件 | 格式 / 规格 | 说明 | 下载 |
+| :--- | :--- | :--- | :---: |
+| **`zhuxia-map-flags-pack.zip`** | ZIP（2.0 MB，共 44 个文件） | **全套打包**（矢量地图 + 4K PNG + 边界 JSON + 41 面国旗 SVG） | [**一键下载整包**](https://github.com/LuckyRoen/luckyroen/releases/download/v1.0/zhuxia-map-flags-pack.zip) |
+| **`zhuxia-standard-map.svg`** | SVG 无损矢量（298 KB） | 诸夏沙盘标准矢量地图（88 地区） | [**下载 SVG**](https://github.com/LuckyRoen/luckyroen/releases/download/v1.0/zhuxia-standard-map.svg) |
+| **`zhuxia-standard-map-4k.png`** | PNG 4K 高清（`4000×3040`，1.2 MB） | 适合发帖、打印与配图的高清位图版 | [**下载 4K PNG**](https://github.com/LuckyRoen/luckyroen/releases/download/v1.0/zhuxia-standard-map-4k.png) |
+| **`zhuxia-map-data.json`** | JSON（283 KB） | 沙盘地理边界与分区数据 | [**下载 JSON**](https://github.com/LuckyRoen/luckyroen/releases/download/v1.0/zhuxia-map-data.json) |
+| **`downloads/flags/`** | 41 个 SVG 矢量文件 | 逐张预览与单独下载各邦国旗（含历史/备选版） | [**浏览全部 41 面旗帜**](https://github.com/LuckyRoen/luckyroen/tree/main/downloads/flags) |
+
+---
+
 ## 生态原则
 
 - **统一品牌，不统一技术**：各站独立演进、各司其职，互不拖累。

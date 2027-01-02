@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+  <rect width="300" height="200" fill="#1D4E89"/>
+  <path d="M0 132 C50 112 90 152 150 132 C210 112 250 152 300 132 L300 200 L0 200 Z" fill="#E8F1F8"/>
+  <circle cx="150" cy="78" r="28" fill="#F0C43E"/>
+  <path d="M78 118 C110 96 190 96 222 118" fill="none" stroke="#F0C43E" stroke-width="5"/>
+  <text x="150" y="168" text-anchor="middle" font-family="'Noto Serif SC','Songti SC',serif" font-size="28" font-weight="700" fill="#1D4E89">東萊</text>
+</svg>

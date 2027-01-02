@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+  <rect width="300" height="200" fill="#0F7B3F"/>
+  <circle cx="150" cy="100" r="54" fill="none" stroke="#F0C43E" stroke-width="5"/>
+  <circle cx="150" cy="100" r="45" fill="none" stroke="#F0C43E" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="150" y="118" text-anchor="middle" font-family="'Noto Serif SC','Songti SC',serif" font-size="56" font-weight="700" fill="#F0C43E">齊</text>
+</svg>
